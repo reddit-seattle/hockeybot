@@ -50,14 +50,14 @@ export namespace API {
 			const seasons = await GetAllSeasons();
 			return seasons
 				.filter((season) => season.career === "1" && season.playoff === "0")
-				.sort((a, b) => b.season_id.localeCompare(a.season_id))?.[0];
+				.sort((a, b) => parseInt(b.season_id) - parseInt(a.season_id))?.[0];
 		};
 
 		// latest season ID
 		export const GetLatestSeasonId = async (): Promise<string> => {
 			const seasons = await GetAllSeasons();
-			const currentSeason = seasons.sort((a, b) => b.season_id.localeCompare(a.season_id))[0];
-			return currentSeason.season_id;
+			const currentSeason = seasons.sort((a, b) => parseInt(b.season_id) - parseInt(a.season_id))?.[0];
+			return currentSeason?.season_id;
 		};
 	}
 
