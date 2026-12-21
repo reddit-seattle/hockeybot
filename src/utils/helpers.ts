@@ -49,6 +49,10 @@ export const ApiDateString: (date?: Date) => string = (date) => {
 export async function get<T>(url: string): Promise<T> {
 	const response = await fetch(url);
 	const body = await response.json();
+	Logger.debug("==========")
+	Logger.debug(`Fetching ${url}`);
+	Logger.dir(body);
+	Logger.debug("==========")
 	return body;
 }
 

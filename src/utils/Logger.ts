@@ -19,7 +19,14 @@ export class Logger {
 			console.debug(chalk.green(`[DEBUG] ${Logger.timeStamp()} - ${message}`), ...optionalParams);
 		}
 	}
+	static dir(obj: any, ...optionalParams: any[]) {
+		if (Environment.LOCAL_RUN) {
+			console.debug(chalk.yellow(`[DEBUG] ${Logger.timeStamp()}: `), ...optionalParams);
+			console.dir(obj);
+		}
+	}
 	private static timeStamp(): string {
 		return new Date().toISOString();
 	}
 }
+
