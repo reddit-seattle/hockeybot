@@ -6,6 +6,11 @@ export interface PWHLStandingsResponse {
 	};
 }
 
+export enum PWHLConferences {
+	WEST = 'Western Conference',
+	EAST = 'Eastern Conference'
+}
+
 export interface TeamStanding {
 	// Header row indicator
 	repeatheader?: number;
@@ -24,7 +29,7 @@ export interface TeamStanding {
 	division_id?: string;
 	division_name?: string;
 	divisname?: string;
-	conference_name?: string;
+	conference_name?: PWHLConferences;
 
 	// Record
 	games_played?: string;
@@ -70,7 +75,7 @@ export interface TeamStanding {
 
 	// Rankings
 	rank?: number;
-	overall_rank?: string;
+	overall_rank?: number;
 
 	// Clinched status
 	clinched_playoff_spot?: string;
@@ -88,6 +93,7 @@ export interface TeamStanding {
 
 	// Records
 	streak?: string;
+	streak_wl?: string;
 	shootout_record?: string;
 	home_record?: string;
 	visiting_record?: string;

@@ -210,20 +210,22 @@ export const PWHLStandingsEmbedBuilder = async (standings: TeamStanding[], title
 			goals_for,
 			goals_against,
 			non_reg_losses,
-			streak,
+			past_10,
+			streak_wl
 		} = standing;
 
 		const emoji = EmojiCache.getPWHLTeamEmoji(team_code!) || "";
 		const teamDisplay = `${emoji} ${name}`;
-		const rankDisplay = `${index + 1}. ${teamDisplay} [${points}]`;
+		const rankDisplay = `${index + 1}. ${teamDisplay} [${points} pts, ${games_played} GP]`;
 
 		const diff = (Number(goals_for) || 0) - (Number(goals_against) || 0);
+		// +1/-1
 		const diffDisplay = diff > 0 ? `+${diff}` : `${diff}`;
 		const record = `${regulation_wins}-${non_reg_wins}-${non_reg_losses}-${losses}`;
 
 		return {
 			name: rankDisplay,
-			value: `${record} | Streak: ${streak}, Diff: ${diffDisplay}, GP: ${games_played}`,
+			value: `**${record}** | L10: ${past_10} | Streak: ${streak_wl} | Diff: ${diffDisplay}`,
 			inline: false,
 		};
 	});
