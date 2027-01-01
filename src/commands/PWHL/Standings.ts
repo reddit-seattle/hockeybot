@@ -3,11 +3,34 @@ import { Command } from "../../models/Command";
 import { API } from "../../service/PWHL/API";
 import { PWHLStandingsEmbedBuilder } from "../../utils/PWHLEmbedFormatters";
 import { Logger } from "../../utils/Logger";
+import { PWHLConferences } from "../../service/PWHL/models/StandingsResponse";
+
+const enum SubCommands {
+	CONFERENCE = "conference",
+	ALL = "all",
+}
+const ConferenceOption: string = "conference";
 
 export const GetStandings: Command = {
 	name: "pwhl-standings",
 	description: "Get PWHL Standings",
-	slashCommandDescription: new SlashCommandBuilder(),
+	slashCommandDescription: new SlashCommandBuilder()
+		.addSubcommand((s) =>
+			s
+				.setName(SubCommands.CONFERENCE)
+				.setDescription("Conference standings")
+				.addStringOption((o) =>
+					o
+						.setName(ConferenceOption)
+						.setDescription(ConferenceOption)
+						.addChoices([
+							{ name: "east", value: PWHLConferences.EAST },
+							{ name: "west", value: PWHLConferences.WEST },
+						])
+						.setRequired(true),
+				),
+		)
+		.addSubcommand((s) => s.setName(SubCommands.ALL).setDescription("Standings")),
 	executeSlashCommand: async (interaction) => {
 		await interaction.deferReply();
 		try {
@@ -16,9 +39,17 @@ export const GetStandings: Command = {
 				await interaction.followUp("No standings data available");
 				return;
 			}
-			const sortedStandings = standings.sort((a, b) => (a.rank || 0) - (b.rank || 0));
+			let sortedStandings = standings.sort((a, b) => (a.overall_rank || 0) - (b.overall_rank || 0));
+			let title = "Standings";
+			// conference?
+			if (interaction.options.getSubcommand() == SubCommands.CONFERENCE) {
+				const conferenceChoice = await interaction.options.getString(ConferenceOption, true);
+				sortedStandings = sortedStandings.filter((s) => s.conference_name == conferenceChoice);
+				// PWHL Eastern Conference Standings
+				title = `${conferenceChoice} ${title}`;
+			}
 			await interaction.followUp({
-				embeds: [await PWHLStandingsEmbedBuilder(sortedStandings, "Standings")],
+				embeds: [await PWHLStandingsEmbedBuilder(sortedStandings, title)],
 			});
 		} catch (error) {
 			await interaction.followUp(`Error fetching / building standings.`);
